@@ -15,7 +15,7 @@ Config format (JSON):
       "output": "/path/to/filled.pdf",
       "color": [0.04, 0.18, 0.39],
       "fields": [
-        {"kind": "anchor_text", "label": "Nom de naissance", "value": "[REDACTED]",
+        {"kind": "anchor_text", "label": "Nom de naissance", "value": "DUPONT",
          "dx": 60, "dy": 0, "size": 9},
         {"kind": "comb", "cells": [[x0,y0,x1,y1], ...], "value": "ABC", "size": 9},
         {"kind": "checkbox", "rect": [x0,y0,x1,y1]},

@@ -10,21 +10,22 @@ Field geometry below is the validated 2026-09-19 run
 minus the INFORMATIONS note lines, plus direct signature injection.
 
 Usage:
-    python taxes_declaration_filler_fr.py <output.pdf>
+    python taxes_declaration_filler_fr.py <output.pdf> [--config <values.json>]
 
-Single parameter: output path. Everything else is a constant below.
-For next year: copy the new blank template to
-../assets/taxes_declaration_form_fr_<year>.pdf, point TEMPLATE_PATH at it,
-then update the VALUE constants (address, signature date).
-The script does NOT inject any INFORMATIONS note.
+Personal values are loaded from:
+  1. JSON file passed via `--config` or `TAX_2042_CONFIG` env var
+  2. `TAX_2042_<KEY>` environment variables
+  3. Fake placeholder defaults (DUPONT / Jean / user@example.com) so no real PII lives in git.
 """
 
+import json
+import os
 import sys
 from pathlib import Path
 
 # =============================================================================
-# CONFIGURATION — Everything lives here. The only CLI parameter is the
-# output path. Edit these constants for each new declaration.
+# CONFIGURATION — Template, signature, and geometry. Personal values come from
+# JSON config / environment variables (never hardcoded PII in git).
 # =============================================================================
 
 # Blank template (default). For next year, drop the new blank form next to it
@@ -35,12 +36,17 @@ TEMPLATE_PATH = (
     / "taxes_declaration_form_fr_2025.pdf"
 )
 
-# Signature image (RGBA PNG, transparent background). Primary.
-SIGNATURE_PATH = (
-    Path(__file__).resolve().parent.parent
-    / "assets"
-    / "signatures"
-    / "[REDACTED_SIGNATURE].png"
+# Signature image (RGBA PNG, transparent background). Override via TAX_2042_SIGNATURE.
+SIGNATURE_PATH = Path(
+    os.environ.get(
+        "TAX_2042_SIGNATURE",
+        str(
+            Path(__file__).resolve().parent.parent
+            / "assets"
+            / "signatures"
+            / "signature.png"
+        ),
+    )
 )
 
 # Signature box on page 0 (PDF points, top-left origin). Verified visually.
@@ -49,25 +55,68 @@ SIG_RECT = (190, 775, 290, 812)
 # Ink color (DGFiP blue). Same as the validated run.
 COLOR = (0.04, 0.18, 0.39)
 
-# --- Field values (revenus 2025, millesime 2026) ---
-VAL_FIP = "910638882300597893 A"
-VAL_FISCAL = "3072492439184 C"
-VAL_NOM_NAISSANCE = "[REDACTED] [REDACTED]"
-VAL_PRENOMS = "[REDACTED] HAROLD"
-VAL_NAISSANCE = "18102003"
-VAL_LIEU_DEPT = "99"
-VAL_LIEU_COMMUNE = "CAMEROUN (BAHAM)"
-VAL_NOM_USAGE = "[REDACTED] [REDACTED]"
-VAL_TEL = "0605957785"
-VAL_MEL = "user@example.com"
-VAL_ADRESSE_RUE = "9 BOULEVARD DES MARECHAUX"
-VAL_ADRESSE_CP_COMMUNE = "91120 PALAISEAU"
-VAL_APPARTEMENT = "09.30.22 BATIMENT MAUNOURY"
-VAL_DEMENAGEMENT_JJMM = "0404"
-VAL_ANCIENNE_RUE = "53 AVENUE MASSENAT DEROCHE"
-VAL_ANCIENNE_CP_COMMUNE = "91460 MARCOUSSIS"
-VAL_SIGNATURE_LIEU = "Palaiseau"
-VAL_SIGNATURE_DATE = "20/09/2026"
+# --- Fake placeholder defaults (override via JSON config or TAX_2042_* env vars) ---
+_DEFAULTS = {
+    "FIP": "000000000000000000 A",
+    "FISCAL": "0000000000000 A",
+    "NOM_NAISSANCE": "DUPONT",
+    "PRENOMS": "JEAN",
+    "NAISSANCE": "01012000",
+    "LIEU_DEPT": "75",
+    "LIEU_COMMUNE": "PARIS",
+    "NOM_USAGE": "DUPONT",
+    "TEL": "0600000000",
+    "MEL": "user@example.com",
+    "ADRESSE_RUE": "1 RUE DE LA REPUBLIQUE",
+    "ADRESSE_CP_COMMUNE": "75001 PARIS",
+    "APPARTEMENT": "",
+    "DEMENAGEMENT_JJMM": "",
+    "ANCIENNE_RUE": "",
+    "ANCIENNE_CP_COMMUNE": "",
+    "SIGNATURE_LIEU": "Paris",
+    "SIGNATURE_DATE": "01/01/2026",
+}
+
+
+def _load_values(config_path: Path | None = None) -> dict[str, str]:
+    values = dict(_DEFAULTS)
+    cfg = config_path or (
+        Path(os.environ["TAX_2042_CONFIG"])
+        if os.environ.get("TAX_2042_CONFIG")
+        else None
+    )
+    if cfg and cfg.exists():
+        data = json.loads(cfg.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            for key in _DEFAULTS:
+                if key in data and data[key] is not None:
+                    values[key] = str(data[key])
+    for key in _DEFAULTS:
+        env_val = os.environ.get(f"TAX_2042_{key}")
+        if env_val is not None:
+            values[key] = env_val
+    return values
+
+
+_V = _load_values()
+VAL_FIP = _V["FIP"]
+VAL_FISCAL = _V["FISCAL"]
+VAL_NOM_NAISSANCE = _V["NOM_NAISSANCE"]
+VAL_PRENOMS = _V["PRENOMS"]
+VAL_NAISSANCE = _V["NAISSANCE"]
+VAL_LIEU_DEPT = _V["LIEU_DEPT"]
+VAL_LIEU_COMMUNE = _V["LIEU_COMMUNE"]
+VAL_NOM_USAGE = _V["NOM_USAGE"]
+VAL_TEL = _V["TEL"]
+VAL_MEL = _V["MEL"]
+VAL_ADRESSE_RUE = _V["ADRESSE_RUE"]
+VAL_ADRESSE_CP_COMMUNE = _V["ADRESSE_CP_COMMUNE"]
+VAL_APPARTEMENT = _V["APPARTEMENT"]
+VAL_DEMENAGEMENT_JJMM = _V["DEMENAGEMENT_JJMM"]
+VAL_ANCIENNE_RUE = _V["ANCIENNE_RUE"]
+VAL_ANCIENNE_CP_COMMUNE = _V["ANCIENNE_CP_COMMUNE"]
+VAL_SIGNATURE_LIEU = _V["SIGNATURE_LIEU"]
+VAL_SIGNATURE_DATE = _V["SIGNATURE_DATE"]
 
 
 # =============================================================================
