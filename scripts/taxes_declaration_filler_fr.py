@@ -10,10 +10,10 @@ Field geometry below is the validated 2026-09-19 run
 minus the INFORMATIONS note lines, plus direct signature injection.
 
 Usage:
-    python taxes_declaration_filler_fr.py <output.pdf> [--config <values.json>]
+    python taxes_declaration_filler_fr.py <output.pdf>
 
 Personal values are loaded from:
-  1. JSON file passed via `--config` or `TAX_2042_CONFIG` env var
+  1. JSON file at `TAX_2042_CONFIG`
   2. `TAX_2042_<KEY>` environment variables
   3. Fake placeholder defaults (DUPONT / Jean / user@example.com) so no real PII lives in git.
 """
@@ -44,7 +44,7 @@ SIGNATURE_PATH = Path(
             Path(__file__).resolve().parent.parent
             / "assets"
             / "signatures"
-            / "signature.png"
+            / "[REDACTED_SIGNATURE].png"
         ),
     )
 )

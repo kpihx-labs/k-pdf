@@ -19,7 +19,7 @@ Config format (JSON):
          "dx": 60, "dy": 0, "size": 9},
         {"kind": "comb", "cells": [[x0,y0,x1,y1], ...], "value": "ABC", "size": 9},
         {"kind": "checkbox", "rect": [x0,y0,x1,y1]},
-        {"kind": "checkbox Near", "label": "Monsieur", "occurrence": 0},
+        {"kind": "checkbox_near", "label": "Monsieur", "occurrence": 0},
         {"kind": "xy_text", "x": 100, "baseline": 286.0, "value": "text", "size": 9}
       ]
     }

@@ -42,7 +42,7 @@ def probe(path: str, page_no: int | None = None):
                 f"w={r.width:.1f} h={r.height:.1f} fill={item.get('fill')} color={item.get('color')} "
                 f"items={len(item['items'])}"
             )
-        doc.close()
+    doc.close()
 
 
 if __name__ == "__main__":

@@ -67,7 +67,7 @@ output/
 | Error | Impact | Fix |
 |-------|--------|-----|
 | `L'` → `L '` (spurious space) | ~20/doc | `sed "s/L '/L'/g"` post-processing |
-| `R&D` → `R&D` (HTML entity) | non-bug | ignore in Markdown viewer |
+| `R&amp;D` → `R&D` (HTML entity) | non-bug | ignore in Markdown viewer |
 | TOC corrupted | words scattered in cells | use pdftotext for TOC |
 | Figures = raw text in MD | diagram labels unreadable | use JSON for bbox |
 

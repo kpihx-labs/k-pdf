@@ -130,7 +130,7 @@ uv run --with pdfminer.six python scripts/pdf-fonts.py <input.pdf> <output_file>
 
 Produces table: `Font | Size | Occurrences | Usage`.
 
-See `assets/ex/docling/fonts.txt` and `assets/ex/classic/fonts.txt`.
+See `assets/ex/classic/fonts.txt`.
 
 ### pdf-form-fill.py : Semantic Anchor Filling for Flat Forms
 
@@ -153,7 +153,7 @@ uv run --with pymupdf python scripts/pdf-probe.py <doc.pdf> [page]
 Dumps text spans (bbox, origin, font, size) plus vector drawings (rects,
 lines) to map write-in boxes before building a fill config.
 
-⚠️ Requires `pdfminer.six` via `uv run --with pdfminer.six`.
+⚠️ Requires `pymupdf` via `uv run --with pymupdf` (as in the command above).
 
 ---
 
@@ -180,7 +180,6 @@ Only method for capturing **visual position** of checkboxes, signatures, or hand
 | `main.json` | Docling JSON (519 KB) |
 | `main_artifacts/` | 20 page PNGs + 8 figure PNGs |
 | `structure.txt` | Tree from `pdf-structure.py` |
-| `fonts.txt` | Audit from `pdf-fonts.py` |
 
 ### assets/ex/classic/ — Native tools on same rapport (20 pages)
 
