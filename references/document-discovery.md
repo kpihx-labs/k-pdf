@@ -33,7 +33,3 @@ EPUB and PDF are different formats: a renamed HTML error page is neither.
    PDF; check fonts, missing glyphs, pages and embedded metadata. Do not change
    source publication dates by guessing.
 
-## Changelog
-
-- 2026-10-26 [LIVE]: Recorded observed discovery sites, mirror uncertainty,
-  existing-download checks and document-identity verification.
