@@ -99,7 +99,7 @@ Best tool for deep PDF understanding. 3 formats in 1 run.
 
 ```bash
 docling --from pdf --to md --to json --image-export-mode referenced \
-  --output /tmp/output/ input.pdf
+  --output /var/tmp/kpihx-agents-scratch/pdf/output/ input.pdf
 ```
 
 Full reference: the 3 key options, the mandatory output-subfolder layout, the
@@ -197,31 +197,31 @@ Only method for capturing **visual position** of checkboxes, signatures, or hand
 
 ### Minimal (raw content)
 ```bash
-pdftotext input.pdf /tmp/text.txt && pdfinfo input.pdf
+pdftotext input.pdf /var/tmp/kpihx-agents-scratch/pdf/text.txt && pdfinfo input.pdf
 ```
 
 ### Structured (understand the document)
 ```bash
 docling --from pdf --to json --to md --image-export-mode referenced \
-  --output /tmp/docling/ input.pdf
-uv run python scripts/pdf-structure.py /tmp/docling/ /tmp/structure.txt
-uv run --with pdfminer.six python scripts/pdf-fonts.py input.pdf /tmp/fonts.txt
+  --output /var/tmp/kpihx-agents-scratch/pdf/docling/ input.pdf
+uv run python scripts/pdf-structure.py /var/tmp/kpihx-agents-scratch/pdf/docling/ /var/tmp/kpihx-agents-scratch/pdf/structure.txt
+uv run --with pdfminer.six python scripts/pdf-fonts.py input.pdf /var/tmp/kpihx-agents-scratch/pdf/fonts.txt
 ```
 
 ### Full Audit (form + content)
 ```bash
-pdftotext input.pdf /tmp/text.txt
-docling --from pdf --to json --output /tmp/docling/ input.pdf
-docling --from pdf --image-export-mode referenced --output /tmp/images/ input.pdf
-uv run --with pdfminer.six python scripts/pdf-fonts.py input.pdf /tmp/fonts.txt
-pdftoppm -png -r 300 input.pdf /tmp/pages/page
+pdftotext input.pdf /var/tmp/kpihx-agents-scratch/pdf/text.txt
+docling --from pdf --to json --output /var/tmp/kpihx-agents-scratch/pdf/docling/ input.pdf
+docling --from pdf --image-export-mode referenced --output /var/tmp/kpihx-agents-scratch/pdf/images/ input.pdf
+uv run --with pdfminer.six python scripts/pdf-fonts.py input.pdf /var/tmp/kpihx-agents-scratch/pdf/fonts.txt
+pdftoppm -png -r 300 input.pdf /var/tmp/kpihx-agents-scratch/pdf/pages/page
 ```
 
 ### Compliance Check (report vs directives)
 ```bash
-pdftotext rapport.pdf /tmp/rapport.txt
-docling --from pdf --to json --output /tmp/docling/ rapport.pdf
-uv run --with pdfminer.six python scripts/pdf-fonts.py rapport.pdf /tmp/fonts.txt
+pdftotext rapport.pdf /var/tmp/kpihx-agents-scratch/pdf/rapport.txt
+docling --from pdf --to json --output /var/tmp/kpihx-agents-scratch/pdf/docling/ rapport.pdf
+uv run --with pdfminer.six python scripts/pdf-fonts.py rapport.pdf /var/tmp/kpihx-agents-scratch/pdf/fonts.txt
 pdfinfo rapport.pdf | grep Pages
 ```
 
@@ -231,10 +231,10 @@ Only for authored documents to submit or present to others in an academic or
 professional setting, run this closure pass after the visual/page-count audit:
 
 ```bash
-pdftotext final.pdf /tmp/final-detector.txt
-uncanny scan /tmp/final-detector.txt --format json
-lynote-ai scan /tmp/final-detector.txt --json
-houtini-ai scan --file /tmp/final-detector.txt --json
+pdftotext final.pdf /var/tmp/kpihx-agents-scratch/pdf/final-detector.txt
+uncanny scan /var/tmp/kpihx-agents-scratch/pdf/final-detector.txt --format json
+lynote-ai scan /var/tmp/kpihx-agents-scratch/pdf/final-detector.txt --json
+houtini-ai scan --file /var/tmp/kpihx-agents-scratch/pdf/final-detector.txt --json
 ```
 
 Record each verdict and wall-clock time. Inspect prose flagged by the tools,
