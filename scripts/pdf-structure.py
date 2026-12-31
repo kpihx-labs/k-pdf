@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""pdf-structure.py — produce a page-by-page structure tree from Docling JSON.
+"""pdf-structure.py  -  produce a page-by-page structure tree from Docling JSON.
 
     uv run python scripts/pdf-structure.py <docling_output_dir> <output_file>
 

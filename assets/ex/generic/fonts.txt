@@ -1,0 +1,7 @@
+Font                                    Size  Occurrences  Usage
+───────────────────────────────────────────────────────  ───────────────────────────────────
+Helvetica                              10.5pt          594  Body text (main paragraphs)
+Helvetica-Bold                         16.0pt           64  Part titles
+Courier                                 9.0pt           24  Footnotes
+───────────────────────────────────────────────────────  ───────────────────────────────────
+TOTAL                                                 682

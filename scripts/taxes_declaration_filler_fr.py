@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-taxes_declaration_filler_fr.py — Fill a French 2042 tax declaration PDF.
+taxes_declaration_filler_fr.py  -  Fill a French 2042 tax declaration PDF.
 
 Philosophy: Approach A from k-pdf (references/form-filling.md).
 Placement reuses pdf-form-fill.py primitives (comb_row auto-detected cells,
 centered checkboxes, xy_text on measured baselines, top-left origin, no flip).
 Field geometry below is the validated 2026-09-19 run
 (opencode session "Fisc & Impots", config /tmp/tax2042/fill_2042_config.json),
-minus the INFORMATIONS note lines, plus direct signature injection.
+minus the INFORMATIONS note lines, plus optional runtime signature injection.
 
 Usage:
     python taxes_declaration_filler_fr.py <output.pdf>
@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 # =============================================================================
-# CONFIGURATION — Template, signature, and geometry. Personal values come from
+# CONFIGURATION  -  Template, signature, and geometry. Personal values come from
 # JSON config / environment variables (never hardcoded PII in git).
 # =============================================================================
 
@@ -36,18 +36,9 @@ TEMPLATE_PATH = (
     / "taxes_declaration_form_fr_2025.pdf"
 )
 
-# Signature image (RGBA PNG, transparent background). Override via TAX_2042_SIGNATURE.
-SIGNATURE_PATH = Path(
-    os.environ.get(
-        "TAX_2042_SIGNATURE",
-        str(
-            Path(__file__).resolve().parent.parent
-            / "assets"
-            / "signatures"
-            / "[REDACTED_SIGNATURE].png"
-        ),
-    )
-)
+# Optional signature image (RGBA PNG, transparent background), supplied at
+# runtime via TAX_2042_SIGNATURE. No personal signature is shipped in git.
+SIGNATURE_PATH = Path(os.environ["TAX_2042_SIGNATURE"]) if os.environ.get("TAX_2042_SIGNATURE") else None
 
 # Signature box on page 0 (PDF points, top-left origin). Verified visually.
 SIG_RECT = (190, 775, 290, 812)
@@ -120,7 +111,7 @@ VAL_SIGNATURE_DATE = _V["SIGNATURE_DATE"]
 
 
 # =============================================================================
-# FIELDS — Validated geometry of the 2026-09-19 run. Values reference the
+# FIELDS  -  Validated geometry of the 2026-09-19 run. Values reference the
 # VAL_* constants above; geometry (comb bands, checkbox rects, baselines)
 # is unchanged. Page 1 carries the celibataire checkbox only: no note lines.
 # =============================================================================
@@ -270,7 +261,7 @@ def build_fields():
 
 
 # =============================================================================
-# FILLING LOGIC — Reuses the pdf-form-fill.py engine (same directory).
+# FILLING LOGIC  -  Reuses the pdf-form-fill.py engine (same directory).
 # =============================================================================
 
 
@@ -288,7 +279,7 @@ def _load_engine():
 
 
 def fill_declaration(output_path: Path) -> Path:
-    """Fill the template, inject the signature, save a single signed PDF."""
+    """Fill the template, inject an optional runtime signature, save the PDF."""
     import pymupdf
 
     if not TEMPLATE_PATH.exists():
@@ -319,7 +310,7 @@ def fill_declaration(output_path: Path) -> Path:
 
 
 # =============================================================================
-# CLI — Single parameter: output path. Everything else is a constant above.
+# CLI  -  Single parameter: output path. Everything else is a constant above.
 # =============================================================================
 
 

@@ -1,7 +1,7 @@
 ---
 name: k-pdf
 description: >
-  KπX PDF toolkit — classic tools (pdftotext, pdftoppm, pdfinfo, pdffonts),
+  KπX PDF toolkit  -  classic tools (pdftotext, pdftoppm, pdfinfo, pdffonts),
   Docling (JSON/MD/images), font audit, and structural analysis scripts.
   Load when touching any PDF: understand, extract, audit, compare, fill.
   Flat forms (Cerfa, no AcroForm fields): semantic anchor filling via PyMuPDF.
@@ -10,19 +10,27 @@ metadata:
   scope: operations
 ---
 
-# KπX — PDF Toolkit
+# KπX  -  PDF Toolkit
 
 > **Reflex:** When an agent touches a PDF, load k-pdf FIRST. Choose the right tool for the job.
+> **Design kernel:** load `k-ui/SKILL.md` for any authored or exported PDF.
+> Reports, letters and slide PDFs follow D1 Obsidienne / L1 Brume from
+> `k-ui/pi-ui/tokens/tokens.json` (see `references/pi-ui-pdf.md`); OS-first
+> theme resolution lives in the source HTML deck via `matchMedia` +
+> `localStorage('pi-ui-theme')`, while `--theme` forces the print variant.
+> For slide decks, `k-presentation` declares `engine: pi-ui-html` (default)
+> or `pptx` and enforces the LOCKED non-relaxable `litote.py` gate.
+> **Zero-PII law:** never commit personal signatures, real tax data, real
+> names or private documents in fixtures; synthetic examples only.
 
-## Signature assets
+## Form template & optional signature
 
-Signature PNGs live in `assets/signatures/`:
-- `[REDACTED_SIGNATURE].png` is the primary digital signature (transparent background RGBA). It is injected by `taxes_declaration_filler_fr.py`.
-- `[REDACTED_SIGNATURE].png` is a thinner variant, kept in `assets/signatures/` for when a finer stroke is needed. No script references it unless explicitly chosen.
-
-The blank form template lives at `assets/taxes_declaration_form_fr_2025.pdf`: it is the
-`TEMPLATE_PATH` constant of `scripts/taxes_declaration_filler_fr.py` (the script takes
-a single output parameter, never an input one). Fill a copy, never the asset in place.
+The official blank form `assets/taxes_declaration_form_fr_2025.pdf` is the
+`TEMPLATE_PATH` constant of `scripts/taxes_declaration_filler_fr.py` (the script
+takes a single output parameter, never an input one). Fill a copy, never the
+asset in place. Personal values come from `TAX_2042_CONFIG` / `TAX_2042_*` env
+vars with fake placeholder defaults. A transparent RGBA signature is optional
+at runtime via `TAX_2042_SIGNATURE`; **no personal signature is shipped in git**.
 
 ## Pandoc: md → PDF
 
@@ -93,7 +101,7 @@ tesseract page-1.png output -l fra+eng
 
 ---
 
-## Docling — Structured Parser (IBM, MIT)
+## Docling  -  Structured Parser (IBM, MIT)
 
 Best tool for deep PDF understanding. 3 formats in 1 run.
 
@@ -112,7 +120,7 @@ the MD vs JSON trade-offs, known errors, and the tool comparison table
 
 ## Scripts k-pdf
 
-### pdf-structure.py — Full Structural Tree
+### pdf-structure.py  -  Full Structural Tree
 
 ```bash
 uv run python scripts/pdf-structure.py <docling_output_dir> <output_file>
@@ -120,9 +128,7 @@ uv run python scripts/pdf-structure.py <docling_output_dir> <output_file>
 
 Produces tree: `PAGE N (title)` → blocks `key/idx label "text"` → meta (schema, version, counts).
 
-See `assets/ex/docling/structure.txt`.
-
-### pdf-fonts.py — Font/Size Audit
+### pdf-fonts.py  -  Font/Size Audit
 
 ```bash
 uv run --with pdfminer.six python scripts/pdf-fonts.py <input.pdf> <output_file>
@@ -130,7 +136,15 @@ uv run --with pdfminer.six python scripts/pdf-fonts.py <input.pdf> <output_file>
 
 Produces table: `Font | Size | Occurrences | Usage`.
 
-See `assets/ex/classic/fonts.txt`.
+### deck_export_pdf.py / pdf_deck_audit.py  -  π-ui Deck PDF
+
+```bash
+uv run --with playwright python scripts/deck_export_pdf.py dist/index.html dist/deck.pdf --theme light --slides 5
+uv run --with pymupdf python scripts/pdf_deck_audit.py dist/deck.pdf --slides 5 --json build/deck-audit.json
+```
+
+Exact 16:9 (960 x 540 pt) Playwright export and automated visual/font/litote
+audit aligned with k-ui. Full recipe and token bridge: `references/pi-ui-pdf.md`.
 
 ### pdf-form-fill.py : Semantic Anchor Filling for Flat Forms
 
@@ -169,27 +183,31 @@ Only method for capturing **visual position** of checkboxes, signatures, or hand
 
 ---
 
-## Examples
+## Generic fixture (PII-free)
 
-### assets/ex/docling/ — LaTeX Internship Report (20 pages)
+`assets/ex/generic/` holds a synthetic 2-page `sample.pdf` and its
+`pdfinfo.txt`, `pdftotext.txt` and `fonts.txt` outputs. Regenerate with:
 
-| File | Content |
-|------|---------|
-| `main.pdf` | Source PDF |
-| `main.md` | Docling MD (73 KB) |
-| `main.json` | Docling JSON (519 KB) |
-| `main_artifacts/` | 20 page PNGs + 8 figure PNGs |
-| `structure.txt` | Tree from `pdf-structure.py` |
+```bash
+uv run --with pymupdf python scripts/make_generic_fixture.py
+```
 
-### assets/ex/classic/ — Native tools on same rapport (20 pages)
+No real reports, real names, personal signatures or confidential documents are
+shipped. Run the extraction / Docling commands on the user's own documents or
+on this generic fixture.
 
-| File | Content |
-|------|---------|
-| `page-*.png` | 20 PNG renders at 150 DPI |
-| `pdfinfo.txt` | PDF metadata |
-| `pdftotext.txt` | Raw text extraction |
-| `tesseract.txt` | OCR output |
-| `fonts.txt` | Font audit (18 combos) |
+## k-ui / π-ui styling alignment
+
+- **`references/pi-ui-pdf.md`** is the canonical bridge for WeasyPrint,
+  PyMuPDF and Playwright PDF exports: D1 Obsidienne / L1 Brume palettes from
+  `k-ui/pi-ui/tokens/tokens.json`, 4px / 8px radii, `Inter` + `JetBrains Mono`,
+  zero em-dash, zero AI-cliche accents, zero cherry-picking (k-ui Law 5).
+- **`k-presentation`**: `scripts/deck_export_pdf.py` and
+  `scripts/pdf_deck_audit.py` pair with its Engine A HTML deck and Engine B
+  python-pptx template export; `scripts/check_fonts.py` blocks silent
+  Maven Pro -> Noto Sans / ArialMT / Carlito substitution.
+- **`k-tex`**: audit compiled `build/main.pdf` with `pdf-fonts.py` and
+  `pdffonts`; document colours come from `k-tex/assets/tokens.tex`.
 
 ---
 
@@ -261,17 +279,16 @@ Humanization Gate. Do not run detectors for internal skills/references, personal
 | `docling` | `uv tool install docling` | Structured parser |
 | `pdfminer.six` | `uv run --with` | Fonts + sizes |
 | `pymupdf` | `uv tool install pymupdf` (CLI) plus `uv run --with` (scripts) | Text spans, drawings, anchor fill |
-| `taxes_declaration_filler_fr.py` | `k-pdf/scripts/` | Fill French 2042 tax declaration, inject `[REDACTED_SIGNATURE].png`, single output parameter |
+| `taxes_declaration_filler_fr.py` | `k-pdf/scripts/` | Fill French 2042 tax declaration, optional `TAX_2042_SIGNATURE`, single output parameter |
 
-> **Marker**: installed but not recommended — needs llama.cpp, slow on CPU, broken tables. Use Docling instead.
+> **Marker**: installed but not recommended  -  needs llama.cpp, slow on CPU, broken tables. Use Docling instead.
 
----
 
 ## Insights
 
 - Docling 700× slower than pdftotext but 100× more structured info
-- JSON costs ~7× more tokens than MD — MD for reading, JSON for analysis
-- `pdffonts` gives font NAMES without sizes — `pdf-fonts.py` (pdfminer) for sizes
+- JSON costs ~7× more tokens than MD  -  MD for reading, JSON for analysis
+- `pdffonts` gives font NAMES without sizes  -  `pdf-fonts.py` (pdfminer) for sizes
 - `L '` spurious spaces = LaTeX ligature artifacts, not UTF-8 bug
 - Native text PDF: `pdftotext` is the most faithful source
 - Scanned PDF: `pdftoppm` + tesseract is the way
@@ -279,6 +296,5 @@ Humanization Gate. Do not run detectors for internal skills/references, personal
 - Comb rows: one glyph per cell centered beats proportional strings (kerning drift kills alignment)
 - INFORMATIONS ruled lines at 5.5 pt spacing take one line in two at 8 pt
 
----
 
 

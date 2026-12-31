@@ -1,4 +1,4 @@
-# Docling — Structured Parser (IBM, MIT)
+# Docling  -  Structured Parser (IBM, MIT)
 
 Moved out of `SKILL.md` on 2026-10-03 (335 lines, over the 300-line cap). The
 routing decision stays in `SKILL.md` → `## Decision Tree` / `## Decision Table`:
@@ -31,7 +31,7 @@ output/
     └── image_000001.png     ← Extracted figures
 ```
 
-## JSON Docling — per-block data
+## JSON Docling  -  per-block data
 
 - `page_no` → page number
 - `label` → block type

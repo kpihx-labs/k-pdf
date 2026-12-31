@@ -1,0 +1,21 @@
+Generic Sample Document - Page 1
+
+This synthetic fixture contains no personal or confidential data.
+It exists solely to exercise extraction, font audit and probing.
+Section A: selectable text in a standard built-in font.
+Section B: vector rules and a simple measured text box.
+Metric: 100 percent reproducible, 0 external dependencies.
+
+BOX / ANCHOR
+
+Generic Sample Document - Page 2
+
+This synthetic fixture contains no personal or confidential data.
+It exists solely to exercise extraction, font audit and probing.
+Section A: selectable text in a standard built-in font.
+Section B: vector rules and a simple measured text box.
+Metric: 100 percent reproducible, 0 external dependencies.
+
+BOX / ANCHOR
+
+

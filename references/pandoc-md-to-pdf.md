@@ -96,19 +96,19 @@ pandoc -f markdown+tex_math_single_backslash input.md -o output.pdf \
 
 ## Cover letter (LM) specialization (KπX)
 
-Synthetic pattern used for 3A internship LMs under `Gdrive_X/Docs/Pro/*/Admission/`:
+Generic pattern for cover letters (LM):
 
 1. **Source** = `LM_<Company>_<Role>.md` next to the PDF.
 2. **Body style** = short paragraphs + optional bullet block for differentiators (keep bullets if that is the agreed series style).
-3. **Closing**:
+3. **Closing** (empty alt avoids `Figure N`; supply your own signature image at runtime, never commit one):
    ```markdown
    Yours faithfully,
 
-   ![]($HOME/assets/signatures/sig.png){width=150px}
+   ![](sig.png){width=150px}
 
-   [REDACTED] [REDACTED] [REDACTED]
+   Your Name
    ```
-   (path may be absolute on the workstation; prefer `$HOME` in new docs.)
+   (use a relative path in new docs.)
 4. **Build** (signature left, no `Figure N`):
    ```bash
    pandoc -f markdown-implicit_figures LM_….md -o LM_….pdf \

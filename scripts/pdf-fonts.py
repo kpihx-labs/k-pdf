@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""pdf-fonts.py — produce a font audit table from a PDF.
+"""pdf-fonts.py  -  produce a font audit table from a PDF.
 
     uv run --with pdfminer.six python scripts/pdf-fonts.py <input.pdf> <output_file>
 
