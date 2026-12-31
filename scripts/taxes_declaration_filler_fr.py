@@ -38,7 +38,11 @@ TEMPLATE_PATH = (
 
 # Optional signature image (RGBA PNG, transparent background), supplied at
 # runtime via TAX_2042_SIGNATURE. No personal signature is shipped in git.
-SIGNATURE_PATH = Path(os.environ["TAX_2042_SIGNATURE"]) if os.environ.get("TAX_2042_SIGNATURE") else None
+SIGNATURE_PATH = (
+    Path(os.environ["TAX_2042_SIGNATURE"])
+    if os.environ.get("TAX_2042_SIGNATURE")
+    else None
+)
 
 # Signature box on page 0 (PDF points, top-left origin). Verified visually.
 SIG_RECT = (190, 775, 290, 812)

@@ -26,22 +26,24 @@ Load the canonical JSON directly, never hardcode palette hex:
 import json
 from pathlib import Path
 
-tokens = json.loads(Path.home().joinpath(
-    ".agents/skills/k-ui/pi-ui/tokens/tokens.json"
-).read_text(encoding="utf-8"))
-theme = tokens["themes"]["light"]   # or "dark"
+tokens = json.loads(
+    Path.home()
+    .joinpath(".agents/skills/k-ui/pi-ui/tokens/tokens.json")
+    .read_text(encoding="utf-8")
+)
+theme = tokens["themes"]["light"]  # or "dark"
 css = f"""
 @page {{ size: A4; margin: 18mm; }}
 body {{
-  background: linear-gradient(125deg, {', '.join(theme['bgStops'])});
-  color: {theme['textPrimary']};
+  background: linear-gradient(125deg, {", ".join(theme["bgStops"])});
+  color: {theme["textPrimary"]};
   font-family: "Inter", sans-serif;
 }}
-h1, a {{ color: {theme['accent']}; }}
-.card {{ border-radius: {tokens['geometry']['radiusMd']}; }}
+h1, a {{ color: {theme["accent"]}; }}
+.card {{ border-radius: {tokens["geometry"]["radiusMd"]}; }}
 """
 # PyMuPDF RGB tuples:
-ink_rgb = tuple(int(theme["textPrimary"][i:i+2], 16) for i in (1, 3, 5))
+ink_rgb = tuple(int(theme["textPrimary"][i : i + 2], 16) for i in (1, 3, 5))
 pi_rgb = tuple(theme["piRgb"])
 ```
 

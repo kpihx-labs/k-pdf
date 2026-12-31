@@ -18,8 +18,13 @@ import subprocess
 import sys
 
 
-def export(html_path: pathlib.Path, pdf_path: pathlib.Path, *,
-           theme: str = "light", slide_count: int | None = None) -> pathlib.Path:
+def export(
+    html_path: pathlib.Path,
+    pdf_path: pathlib.Path,
+    *,
+    theme: str = "light",
+    slide_count: int | None = None,
+) -> pathlib.Path:
     from playwright.sync_api import sync_playwright
 
     html_path = pathlib.Path(html_path).resolve()
@@ -31,9 +36,13 @@ def export(html_path: pathlib.Path, pdf_path: pathlib.Path, *,
         page = browser.new_page(viewport={"width": 1600, "height": 900})
         page.emulate_media(media="print", color_scheme=theme)
         page.goto(html_path.as_uri(), wait_until="networkidle")
-        page.evaluate("(mode) => document.documentElement.setAttribute('data-theme', mode)", theme)
+        page.evaluate(
+            "(mode) => document.documentElement.setAttribute('data-theme', mode)", theme
+        )
         page.evaluate("() => document.fonts.ready")
-        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        page.evaluate(
+            "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
+        )
         page.pdf(
             path=str(pdf_path),
             width="13.333in",
@@ -46,10 +55,17 @@ def export(html_path: pathlib.Path, pdf_path: pathlib.Path, *,
         browser.close()
 
     if slide_count is not None:
-        info = subprocess.run(["pdfinfo", str(pdf_path)], capture_output=True,
-                              text=True, check=True).stdout
-        pages = next((int(l.split(":", 1)[1].strip()) for l in info.splitlines()
-                      if l.startswith("Pages:")), 0)
+        info = subprocess.run(
+            ["pdfinfo", str(pdf_path)], capture_output=True, text=True, check=True
+        ).stdout
+        pages = next(
+            (
+                int(l.split(":", 1)[1].strip())
+                for l in info.splitlines()
+                if l.startswith("Pages:")
+            ),
+            0,
+        )
         if pages != slide_count:
             raise SystemExit(f"[deck_export_pdf] {pages} pages != {slide_count} slides")
     print(f"[deck_export_pdf] {pdf_path} (theme={theme})")

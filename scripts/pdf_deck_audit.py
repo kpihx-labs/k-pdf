@@ -21,14 +21,36 @@ import re
 import subprocess
 import sys
 
-SUBSTITUTES = {"noto sans", "arialmt", "arial", "carlito", "liberation sans",
-               "dejavu sans", "nimbus sans", "calibri"}
+SUBSTITUTES = {
+    "noto sans",
+    "arialmt",
+    "arial",
+    "carlito",
+    "liberation sans",
+    "dejavu sans",
+    "nimbus sans",
+    "calibri",
+}
 # k-ui D1 Obsidienne / L1 Brume ground and neutral colours (not decorative accents).
 KUI_NEUTRALS = {
-    (4, 4, 5), (3, 3, 4), (6, 6, 7), (10, 10, 12), (14, 14, 17),
-    (244, 249, 252), (226, 239, 247), (205, 225, 238), (188, 214, 231),
-    (215, 231, 242), (255, 255, 255), (248, 252, 255), (5, 12, 18),
-    (21, 42, 58), (53, 80, 100), (15, 38, 56), (220, 220, 228), (166, 166, 176),
+    (4, 4, 5),
+    (3, 3, 4),
+    (6, 6, 7),
+    (10, 10, 12),
+    (14, 14, 17),
+    (244, 249, 252),
+    (226, 239, 247),
+    (205, 225, 238),
+    (188, 214, 231),
+    (215, 231, 242),
+    (255, 255, 255),
+    (248, 252, 255),
+    (5, 12, 18),
+    (21, 42, 58),
+    (53, 80, 100),
+    (15, 38, 56),
+    (220, 220, 228),
+    (166, 166, 176),
 }
 
 
@@ -37,20 +59,26 @@ def norm(s: str) -> str:
 
 
 def pdfinfo(pdf: pathlib.Path) -> dict[str, str]:
-    out = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True,
-                         check=True).stdout
+    out = subprocess.run(
+        ["pdfinfo", str(pdf)], capture_output=True, text=True, check=True
+    ).stdout
     return dict(line.split(":", 1) for line in out.splitlines() if ":" in line)
 
 
 def pdffonts(pdf: pathlib.Path) -> list[str]:
-    out = subprocess.run(["pdffonts", str(pdf)], capture_output=True, text=True,
-                         check=True).stdout
+    out = subprocess.run(
+        ["pdffonts", str(pdf)], capture_output=True, text=True, check=True
+    ).stdout
     return [line.split()[0] for line in out.splitlines()[2:] if len(line.split()) >= 2]
 
 
-def audit(pdf: pathlib.Path, *, slides: int | None = None,
-          min_font: float = 16.0,
-          allow_fonts: set[str] | None = None) -> dict:
+def audit(
+    pdf: pathlib.Path,
+    *,
+    slides: int | None = None,
+    min_font: float = 16.0,
+    allow_fonts: set[str] | None = None,
+) -> dict:
     import pymupdf
 
     allow = {norm(x) for x in (allow_fonts or set())}
@@ -84,7 +112,9 @@ def audit(pdf: pathlib.Path, *, slides: int | None = None,
                     if size_pt < min_font and not (
                         "caption" in text.lower() or "source" in text.lower()
                     ):
-                        issues.append(f"p{pno}: span {size_pt:.1f}pt < {min_font}pt: {text[:40]!r}")
+                        issues.append(
+                            f"p{pno}: span {size_pt:.1f}pt < {min_font}pt: {text[:40]!r}"
+                        )
                     if not rect.contains(bbox):
                         issues.append(f"p{pno}: text overflows page box: {text[:40]!r}")
         for d in page.get_drawings():
@@ -92,8 +122,14 @@ def audit(pdf: pathlib.Path, *, slides: int | None = None,
             if fill and all(isinstance(c, (int, float)) for c in fill[:3]):
                 rgb = tuple(round(c * 255) for c in fill[:3])
                 drect = d.get("rect")
-                if rgb in {(255, 255, 255), (0, 0, 0)} and drect and drect.get_area() > 0.15 * rect.get_area():
-                    issues.append(f"p{pno}: large flat {'#FFFFFF' if rgb[0] else '#000000'} fill")
+                if (
+                    rgb in {(255, 255, 255), (0, 0, 0)}
+                    and drect
+                    and drect.get_area() > 0.15 * rect.get_area()
+                ):
+                    issues.append(
+                        f"p{pno}: large flat {'#FFFFFF' if rgb[0] else '#000000'} fill"
+                    )
                 if rgb not in KUI_NEUTRALS:
                     accents.add(rgb)
     doc.close()
@@ -105,7 +141,9 @@ def audit(pdf: pathlib.Path, *, slides: int | None = None,
         "pages": pages,
         "page_size_pt": [w, h],
         "fonts": pdffonts(pdf),
-        "decorative_accents": [f"#{r:02X}{g:02X}{b:02X}" for r, g, b in sorted(accents)],
+        "decorative_accents": [
+            f"#{r:02X}{g:02X}{b:02X}" for r, g, b in sorted(accents)
+        ],
         "issues": issues,
         "ok": not issues,
     }
@@ -119,11 +157,16 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--allow-font", action="append", default=[])
     ap.add_argument("--json", type=pathlib.Path, default=None)
     args = ap.parse_args(argv)
-    result = audit(args.pdf, slides=args.slides, min_font=args.min_font,
-                   allow_fonts=set(args.allow_font))
+    result = audit(
+        args.pdf,
+        slides=args.slides,
+        min_font=args.min_font,
+        allow_fonts=set(args.allow_font),
+    )
     if args.json:
-        args.json.write_text(json.dumps(result, indent=2, ensure_ascii=False),
-                             encoding="utf-8")
+        args.json.write_text(
+            json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0 if result["ok"] else 1
 
